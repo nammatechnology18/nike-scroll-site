@@ -13,8 +13,29 @@
     <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.9/dist/lenis.css">
 </head>
 <body>
+    <!-- Scrollytelling Video Canvas (Fixed Background) -->
+    <div class="canvas-container">
+        <canvas id="hero-lightpass"></canvas>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-content">
+            <div class="logo">NIKE</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="loading-progress"></div>
+            </div>
+            <div class="progress-text" id="loading-text">LOADING 0%</div>
+        </div>
+    </div>
+
     <nav class="navbar">
         <div class="logo">NIKE</div>
+        <div class="menu-toggle" id="mobile-menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
         <ul class="nav-links">
             <li><a href="#">Men</a></li>
             <li><a href="#">Women</a></li>
@@ -35,11 +56,9 @@
         </div>
     </section>
 
-    <!-- Scrollytelling Video Sequence Section -->
+    <!-- Scrollytelling Sequence Section -->
     <section class="sequence-section" id="sequence">
-        <div class="canvas-container">
-            <canvas id="hero-lightpass"></canvas>
-            
+        <div class="sequence-content">
             <!-- Optional overlay text during scroll -->
             <div class="sequence-text" id="text-1">
                 <h2>AERODYNAMIC DESIGN</h2>
@@ -52,6 +71,7 @@
             <div class="sequence-text" id="text-3">
                 <h2>SUSTAINABLE MATERIALS</h2>
                 <p>Crafted with 50% recycled content for a better future, without compromising performance.</p>
+            </div>
             </div>
         </div>
     </section>

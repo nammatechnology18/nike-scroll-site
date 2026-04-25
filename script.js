@@ -28,9 +28,9 @@ gsap.ticker.lagSmoothing(0);
 const canvas = document.getElementById("hero-lightpass");
 const context = canvas.getContext("2d");
 
-// Configuration for 50 frames starting from 193
-const frameCount = 50;
-const startFrame = 193;
+// Configuration for 150 frames starting from 001
+const frameCount = 150;
+const startFrame = 1;
 
 // Set Canvas Size
 canvas.width = window.innerWidth;
@@ -62,14 +62,16 @@ firstImg.onerror = () => {
     loadRemainingImages();
 };
 // Use exact relative path format requested
-firstImg.src = "./assets/ezgif-frame-193.jpg";
+const padStartFirst = startFrame.toString().padStart(3, '0');
+firstImg.src = `./assets/Nike tiger images/ezgif-frame-${padStartFirst}.jpg`;
 
 function loadRemainingImages() {
     for (let i = 1; i < frameCount; i++) {
         const img = new Image();
         // Use string concatenation for exact relative path formatting requested
         const currentFrameNum = startFrame + i;
-        const relativePath = "./assets/ezgif-frame-" + currentFrameNum + ".jpg";
+        const paddedNum = currentFrameNum.toString().padStart(3, '0');
+        const relativePath = `./assets/Nike tiger images/ezgif-frame-${paddedNum}.jpg`;
         
         img.onload = () => {
             loadedImagesCount++;
@@ -81,16 +83,25 @@ function loadRemainingImages() {
                 renderLoadingProgress();
             }
 
-            // When all 50 images are loaded
+            // When all 150 images are loaded
             if (loadedImagesCount === frameCount) {
-                console.log("[Image Loader] All 50 images fully loaded! Starting animation.");
+                console.log("[Image Loader] All 150 images fully loaded! Starting animation.");
                 isAnimationReady = true;
                 
                 // Clear loading text and render clean first frame
                 render(); 
                 
-                // Initialize ScrollTrigger and other animations
-                initScrollAnimations();
+                // Fade out loading screen smoothly
+                gsap.to("#loading-screen", {
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: "power2.inOut",
+                    onComplete: () => {
+                        document.getElementById("loading-screen").style.display = "none";
+                        // Initialize ScrollTrigger and other animations AFTER fade out
+                        initScrollAnimations();
+                    }
+                });
             }
         };
         img.onerror = () => {
@@ -101,7 +112,14 @@ function loadRemainingImages() {
             if (loadedImagesCount === frameCount) {
                 isAnimationReady = true;
                 render();
-                initScrollAnimations();
+                gsap.to("#loading-screen", {
+                    opacity: 0,
+                    duration: 0.8,
+                    onComplete: () => {
+                        document.getElementById("loading-screen").style.display = "none";
+                        initScrollAnimations();
+                    }
+                });
             }
         };
         // Use exact relative path format requested
@@ -109,27 +127,20 @@ function loadRemainingImages() {
     }
 }
 
-// Draw the loading overlay with the first image underneath
+// Update the DOM loading overlay
 function renderLoadingProgress() {
+    const progress = Math.round((loadedImagesCount / frameCount) * 100);
+    
+    const progressBar = document.getElementById("loading-progress");
+    const progressText = document.getElementById("loading-text");
+    
+    if (progressBar) progressBar.style.width = progress + "%";
+    if (progressText) progressText.innerText = "LOADING " + progress + "%";
+    
+    // Continue to draw the first frame to the canvas underneath if ready
     if (lastDrawnImage) {
         scaleImage(lastDrawnImage, context);
-    } else {
-        // Fallback dark background if first image failed
-        context.fillStyle = '#050505';
-        context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    
-    // Draw loading overlay box
-    context.fillStyle = 'rgba(0, 0, 0, 0.7)';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    
-    context.fillStyle = '#ffffff';
-    context.font = 'bold 24px Arial, sans-serif';
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    
-    const progress = Math.round((loadedImagesCount / frameCount) * 100);
-    context.fillText("LOADING IMAGES... " + progress + "%", canvas.width / 2, canvas.height / 2);
 }
 
 // Render function called by GSAP to draw frames on canvas
@@ -230,6 +241,35 @@ function initScrollAnimations() {
             duration: 1,
             delay: i * 0.15,
             ease: "power3.out"
+        });
+    });
+}
+
+// ----------------------------------------------------
+// 4. Mobile Navigation
+// ----------------------------------------------------
+const mobileMenuToggle = document.getElementById('mobile-menu');
+const navLinks = document.querySelector('.nav-links');
+
+if (mobileMenuToggle && navLinks) {
+    mobileMenuToggle.addEventListener('click', () => {
+        mobileMenuToggle.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        
+        // Disable Lenis scroll when menu is open
+        if (navLinks.classList.contains('active')) {
+            lenis.stop();
+        } else {
+            lenis.start();
+        }
+    });
+
+    // Close menu when clicking a link
+    navLinks.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenuToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+            lenis.start();
         });
     });
 }
